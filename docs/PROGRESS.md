@@ -1,12 +1,12 @@
 # TIẾN ĐỘ
 
 ## Trạng thái hiện tại
-- Đang ở: Bước 1 – Phân tích nghiệp vụ (chưa bắt đầu)
-- Phiên gần nhất: 04/12/2026 – Hoàn tất thiết lập: repo, bộ tài liệu, skill Gemini; kiểm tra Gemini đọc đúng tài liệu
+- Đang ở: Bước 2 – Thiết kế hệ thống (chưa bắt đầu)
+- Phiên gần nhất: 04/12/2026 – Hoàn tất Bước 1: Chương 1 (BR01–BR22, chức năng MB/NB/AD/HT), sơ đồ trạng thái đơn hàng, bảng thuật ngữ
 
 ## Các bước
 - [x] Bước 0 – Thiết lập
-- [ ] Bước 1 – Phân tích nghiệp vụ
+- [x] Bước 1 – Phân tích nghiệp vụ
 - [ ] Bước 2 – Thiết kế hệ thống
 - [ ] Bước 3 – Use case
 - [ ] Bước 4 – Activity diagram
