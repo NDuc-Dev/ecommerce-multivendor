@@ -170,7 +170,7 @@ Hệ thống có 04 tác nhân con người và 04 tác nhân hệ thống, đư
 
 Các quy tắc nghiệp vụ cốt lõi ràng buộc toàn bộ hoạt động của hệ thống được tổng hợp trong Bảng 1.4.
 
-*Bảng 1.4: Danh sách quy tắc nghiệp vụ (BR01–BR22)*
+*Bảng 1.4: Danh sách quy tắc nghiệp vụ (BR01–BR23)*
 
 | Mã | Nội dung quy tắc nghiệp vụ |
 |---|---|
@@ -196,6 +196,7 @@ Các quy tắc nghiệp vụ cốt lõi ràng buộc toàn bộ hoạt động c
 | **BR20** | Thanh toán VNPay thất bại hoặc bị người mua hủy giữa chừng: các đơn vẫn ở *Chờ thanh toán*, người mua được thanh toán lại trong thời hạn 15 phút tính từ lúc tạo Lượt thanh toán. |
 | **BR21** | Nếu VNPay xác nhận thanh toán thành công sau khi Lượt thanh toán đã bị hủy: không khôi phục đơn; ghi nhận *Đã thanh toán* và chuyển ngay sang *Cần hoàn tiền*. |
 | **BR22** | Yêu cầu mở shop bị từ chối được gửi lại; mỗi người mua có tối đa một yêu cầu đang *Chờ duyệt*. |
+| **BR23** | Khi Quản trị viên khóa tài khoản của một Người bán, shop của người đó bị khóa theo và áp dụng BR11; mở khóa tài khoản không tự động mở khóa shop, Quản trị viên mở khóa shop riêng. |
 
 ---
 

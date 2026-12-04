@@ -1,0 +1,73 @@
+@startuml
+title Sơ đồ triển khai hệ thống với Docker Compose
+
+skinparam nodeStyle rectangle
+skinparam shadowing false
+
+node "Thiết bị người mua\n(Điện thoại / Emulator)" as Phone {
+  artifact "Ứng dụng Flutter\n(.apk)" as FlutterApk
+}
+
+node "Máy tính Người bán / Admin\n(Trình duyệt Web)" as Browser {
+  artifact "Ứng dụng React\n(SPA)" as ReactBrowser
+}
+
+node "Máy chủ triển khai (Docker Host)" as DockerHost {
+  frame "Docker Compose Network" {
+    node "Container: web\n(Nginx)" as WebContainer {
+      artifact "Bản build React\n(Static files)" as ReactStatic
+      component "Reverse Proxy\n- /api/ -> api\n- /hubs/ -> api (WebSocket)\n- /hangfire -> api" as NginxProxy
+    }
+
+    node "Container: api\n(ASP.NET Core 10)" as ApiContainer {
+      component "Web API + Hangfire\n+ SignalR\n(/health healthcheck)" as DotNetApi
+    }
+
+    node "Container: sqlserver\n(SQL Server)" as DbContainer {
+      database "Cơ sở dữ liệu\n& Hangfire Storage" as SqlDb
+    }
+  }
+
+  storage "Volume: api_logs\n(Serilog, giữ 14 ngày)" as LogVol
+  storage "Volume: sqlserver_data\n(Dữ liệu bền vững)" as DataVol
+  file ".env\n(Biến bí mật,\nkhông commit)" as EnvFile
+}
+
+cloud "Dịch vụ bên ngoài" {
+  node "Cloudinary" as CloudImg
+  node "VNPay Sandbox" as CloudVnPay
+  node "FCM" as CloudFcm
+  node "SMTP Gmail" as CloudSmtp
+}
+
+ReactBrowser --> NginxProxy : HTTPS (Port 80/443)
+FlutterApk --> NginxProxy : HTTPS / JSON\n(Public hoặc LAN)
+
+NginxProxy --> ReactStatic : Phục vụ giao diện Web
+NginxProxy --> DotNetApi : HTTP / WebSocket\n(Nội bộ Docker, Port 8080)
+
+DotNetApi --> SqlDb : TCP / TDS\n(Nội bộ Docker, Port 1433)
+
+DotNetApi --> LogVol : Mount thư mục log
+SqlDb --> DataVol : Mount dữ liệu
+EnvFile ..> ApiContainer : Nạp biến môi trường
+EnvFile ..> DbContainer : Nạp mật khẩu SA
+
+FlutterApk --> CloudImg : HTTPS (Signed Upload)
+ReactBrowser --> CloudImg : HTTPS (Signed Upload)
+
+DotNetApi --> CloudImg : HTTPS
+DotNetApi --> CloudVnPay : HTTPS
+CloudVnPay --> NginxProxy : HTTPS (IPN Callback)
+DotNetApi --> CloudFcm : HTTPS
+CloudFcm --> FlutterApk : Push Notification
+DotNetApi --> CloudSmtp : SMTP / TLS
+
+note bottom of CloudVnPay
+  Lưu ý môi trường dev local:
+  Dùng tunnel (ngrok hoặc dev tunnels)
+  để VNPay Sandbox gọi được IPN về máy local.
+  (Chỉ dùng ở môi trường dev, không thuộc bản triển khai thật.)
+end note
+
+@enduml

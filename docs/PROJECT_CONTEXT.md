@@ -22,7 +22,11 @@
 - Sơ đồ: PlantUML, lưu tại docs/diagrams/*.puml
 - Báo cáo: Markdown tại docs/report/, chuyển Word ở cuối dự án
 - Ngôn ngữ báo cáo và giao diện: tiếng Việt
-- Quy ước code: [bổ sung ở Bước 2]
+- Quy ước code:
+  - Backend (.NET): tổ chức Application theo tính năng tại `Features/<TínhNăng>/Commands/<TênCommand>/` (`<Tên>Command.cs`, `<Tên>CommandHandler.cs`, `<Tên>CommandValidator.cs`) và `Features/<TínhNăng>/Queries/<TênQuery>/`; dùng `PascalCase` cho class/method/property, `camelCase` cho biến cục bộ, hậu tố `Async` cho method bất đồng bộ, tiền tố `I` cho interface.
+  - Web React: tổ chức tại `src/features/<tính-năng>/` (`api`, `components`, `pages`, `hooks`, `types`); dùng TanStack Query, Axios, React Router.
+  - App Flutter: tổ chức tại `lib/features/<tính_năng>/{data,domain,presentation}`; dùng Riverpod, Dio, go_router.
+  - Git: Conventional Commits; branch theo bước; tag `buoc-N-xong` khi hoàn tất mỗi bước.
 
 ## 5. Thuật ngữ
 | Thuật ngữ tiếng Việt | Tên tiếng Anh (dùng trong code) | Định nghĩa ngắn |

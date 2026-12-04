@@ -1,0 +1,57 @@
+@startuml
+title Kiến trúc Clean Architecture & Pipeline Mediator
+
+skinparam componentStyle rectangle
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+package "WebAPI" as PkgWebAPI {
+  component "Controllers (mỏng)\n(Chỉ gọi Mediator)" as Controllers
+  component "Middleware\n(Exception->409/400, Serilog,\nCorrelationId, JWT/Lock check)" as Middleware
+  component "SignalR Hub & DI Setup" as WebSetup
+}
+
+package "Application" as PkgApplication {
+  package "Mediator Pipeline" as PkgPipeline {
+    component "1. LoggingBehavior" as LogBeh
+    component "2. ValidationBehavior\n(FluentValidation)" as ValBeh
+    component "3. TransactionBehavior\n(Command + phát Domain Event sau commit)" as TxBeh
+    component "4. Command / Query Handlers\n(Mapping bằng Mapster)" as Handlers
+  }
+  component "Domain Event Handlers\n(OrderPlaced, OrderCancelled...)" as EventHandlers
+  component "Interfaces\n(IApplicationDbContext, ICurrentUserService,\nINotificationService, IVnPayService,\nICloudinaryService...)" as Interfaces
+}
+
+package "Domain" as PkgDomain {
+  component "Entities\n(Order: Confirm, StartShipping,\nComplete, Cancel, MarkPaid,\nMarkRefundPending, MarkRefunded;\nCheckout, ProductVariant...)" as Entities
+  component "Domain Services\n(OrderCancellationService:\nCancelCheckout, CancelOrder\nBR02, BR06, BR11, BR15, BR18, BR19, BR23)" as DomainSvc
+  component "Domain Events, Enums & Exceptions\n(OrderPlaced, OrderCancelled,\nOrderStatus, PaymentStatus, DomainException)" as DomainTypes
+}
+
+package "Infrastructure" as PkgInfrastructure {
+  component "Persistence\n(EF Core DbContext, SQL Server,\nrowversion, Enum->string)" as Persistence
+  component "External Services & Jobs\n(Cloudinary, VNPay, FCM,\nSMTP, Hangfire, SignalR, JWT)" as ExtSvc
+}
+
+' Chiều phụ thuộc giữa các project
+PkgWebAPI ..> PkgApplication : phụ thuộc
+PkgWebAPI ..> PkgInfrastructure : chỉ dùng đăng ký DI
+PkgInfrastructure ..> PkgApplication : cài đặt interface
+PkgApplication ..> PkgDomain : phụ thuộc
+
+' Luồng thực thi pipeline & domain event
+Middleware --> Controllers
+Controllers --> LogBeh : Send(Command/Query)
+LogBeh --> ValBeh
+ValBeh --> TxBeh : Command
+ValBeh --> Handlers : Query (AsNoTracking)
+TxBeh --> Handlers : Mở transaction
+Handlers --> Entities : Gọi method & ghi nhận Domain Event
+Handlers --> DomainSvc : Hủy Checkout / Hủy đơn (D14)
+Handlers --> Interfaces : Gọi dịch vụ hạ tầng
+TxBeh --> EventHandlers : Phát Domain Event sau commit (D16)
+EventHandlers --> Interfaces : Gọi INotificationService / Enqueue Hangfire
+Persistence ..|> Interfaces
+ExtSvc ..|> Interfaces
+
+@enduml

@@ -1,0 +1,52 @@
+@startuml
+title Sơ đồ kiến trúc tổng thể hệ thống
+
+skinparam componentStyle rectangle
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+package "Tầng Client" {
+  component "Ứng dụng di động\n(Flutter)\n[Khách vãng lai, Người mua]" as MobileApp
+  component "Ứng dụng web\n(React + TS + Vite + Ant Design)\n[Người bán, Quản trị viên]" as WebApp
+}
+
+package "Tầng Backend" {
+  component "ASP.NET Core 10 Web API\n(/api/v1)" as WebAPI {
+    component "REST API Controllers\n& Mediator Pipeline" as RestApi
+    component "Hangfire\n(Tác vụ nền trong tiến trình)" as Hangfire
+    component "SignalR Hub\n(/hubs/notifications - Nâng cao)" as SignalR
+    interface "INotificationService" as INotif
+  }
+}
+
+database "SQL Server\n(Dữ liệu nghiệp vụ\n& Hangfire Jobs)" as SqlServer
+
+cloud "Dịch vụ bên ngoài" {
+  component "Cloudinary\n(Lưu trữ ảnh)" as Cloudinary
+  component "VNPay Sandbox\n(Thanh toán trực tuyến)" as VNPay
+  component "FCM\n(Thông báo đẩy - Nâng cao)" as FCM
+  component "SMTP Gmail\n(Gửi email)" as SMTP
+}
+
+MobileApp --> RestApi : HTTPS / JSON (/api/v1)
+MobileApp --> VNPay : HTTPS (Mở trang thanh toán, Return URL)
+WebApp --> RestApi : HTTPS / JSON (/api/v1)
+WebApp <--> SignalR : WebSocket (/hubs/notifications)
+
+MobileApp --> Cloudinary : HTTPS (Signed Upload ảnh đánh giá)
+WebApp --> Cloudinary : HTTPS (Signed Upload ảnh sản phẩm)
+
+RestApi --> SqlServer : EF Core (TCP/TDS)
+Hangfire --> SqlServer : Đọc/Ghi Job (TCP/TDS)
+
+RestApi --> Cloudinary : HTTPS / SDK (Cấp chữ ký & xác thực)
+RestApi --> VNPay : HTTPS (Tạo URL thanh toán)
+VNPay --> RestApi : HTTPS (IPN Callback)
+
+INotif ..> SignalR : Thông báo Web
+INotif ..> Hangfire : Đẩy job gửi Email / FCM
+Hangfire --> SMTP : SMTP / TLS (Gửi email)
+Hangfire --> FCM : HTTPS / SDK (Thông báo đẩy)
+FCM --> MobileApp : Push Notification
+
+@enduml
