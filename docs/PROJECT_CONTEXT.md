@@ -11,7 +11,7 @@
 4. Activity diagram 5. Class diagram 6. Sequence diagram
 7. Thiết kế CSDL 8. Xây dựng hệ thống 9. Kiểm thử, triển khai, báo cáo
 
-## 3. Công nghệ [CHỜ RÀ SOÁT Ở BƯỚC 1]
+## 3. Công nghệ
 - Backend: ASP.NET Core 10 Web API, EF Core, SQL Server
 - Web (người bán, admin): React + TypeScript, Vite, Ant Design
 - App (người mua): Flutter
