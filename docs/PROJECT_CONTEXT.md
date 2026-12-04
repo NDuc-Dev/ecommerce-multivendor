@@ -45,3 +45,12 @@
 | Kiểm soát xung đột | `ConcurrencyToken` | Cơ chế chống ghi đè đồng thời khi trừ tồn kho để tránh bán vượt tồn kho. |
 | Xóa mềm | `SoftDelete` | Đánh dấu đã xóa thay vì xóa vật lý (áp dụng cho sản phẩm đã phát sinh đơn). |
 | Hoàn tiền thủ công | `ManualRefund` | Admin hoàn tiền ngoài hệ thống cho đơn VNPay bị hủy rồi đánh dấu `Refunded`. |
+
+## 6. Cách làm việc với AI
+- Claude: đề xuất ý tưởng cho từng bước để người dùng duyệt; viết prompt cho Gemini; rà soát kết quả Gemini (đối chiếu với tài liệu đã chốt, liệt kê lỗi, đề xuất sửa).
+- Gemini: thực hiện viết tài liệu, sơ đồ PlantUML, sau này viết code. Dùng skill /do-an-tmdt (file ai/skills/do-an-tmdt/SKILL.md). Không tự sửa tài liệu, chỉ đề xuất đoạn cập nhật.
+- Người dùng: duyệt đề xuất, chuyển prompt sang Gemini, đem kết quả về Claude rà soát, tự cập nhật file và commit.
+- Gemini KHÔNG đọc được repo import (giới hạn hiện tại) → luôn đính kèm trực tiếp các file .md cần thiết. Memory của Gemini đã tắt.
+- Prompt cho Gemini phải tự chứa đủ nội dung đã chốt cần dùng, không dựa vào trí nhớ chat cũ.
+- Mỗi điểm nghiệp vụ mới phát sinh phải được người dùng duyệt, rồi ghi vào DECISIONS.md trước khi đưa vào tài liệu.
+- Quy ước Git: Conventional Commits; branch theo bước; tag "buoc-N-xong" khi hoàn tất mỗi bước.
