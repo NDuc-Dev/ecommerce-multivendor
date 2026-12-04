@@ -23,3 +23,25 @@
 - Báo cáo: Markdown tại docs/report/, chuyển Word ở cuối dự án
 - Ngôn ngữ báo cáo và giao diện: tiếng Việt
 - Quy ước code: [bổ sung ở Bước 2]
+
+## 5. Thuật ngữ
+| Thuật ngữ tiếng Việt | Tên tiếng Anh (dùng trong code) | Định nghĩa ngắn |
+|---|---|---|
+| Người mua | `Buyer` | Vai trò phân quyền dành cho người dùng mua sắm, đặt hàng và gửi yêu cầu mở shop. |
+| Người bán | `Seller` | Vai trò phân quyền dành cho người mua đã được duyệt mở shop để quản lý gian hàng, sản phẩm và đơn hàng. |
+| Quản trị viên | `Admin` | Vai trò phân quyền dành cho người quản trị và vận hành toàn sàn. |
+| Sàn TMĐT đa người bán | `MultiVendorMarketplace` | Nền tảng cho phép nhiều người bán độc lập mở shop và bán hàng trên cùng hệ thống. |
+| Gian hàng / Shop | `Shop` | Cửa hàng của một Người bán sau khi được Admin duyệt. |
+| Phân loại sản phẩm | `ProductVariant` | Biến thể theo màu/size của sản phẩm, có giá và tồn kho riêng. |
+| Giỏ hàng | `Cart` | Danh sách sản phẩm dự định mua, gộp nhóm theo từng shop. |
+| Lượt thanh toán | `Checkout` | Một lần đặt hàng; chứa 1 hoặc nhiều Order (theo shop), dùng chung 1 giao dịch VNPay và tối đa 1 voucher sàn. |
+| Đơn hàng | `Order` | Đơn thuộc duy nhất 1 shop, tách ra từ 1 Checkout. |
+| Chi tiết đơn hàng | `OrderItem` | Dòng sản phẩm trong đơn, lưu cố định tên/giá/phân loại tại thời điểm đặt. |
+| Trạng thái đơn hàng | `OrderStatus` | `PendingPayment`, `PendingConfirmation`, `Processing`, `Shipping`, `Completed`, `Cancelled`. |
+| Trạng thái thanh toán | `PaymentStatus` | Tách riêng khỏi trạng thái đơn: `Unpaid`, `Paid`, `RefundPending`, `Refunded`. |
+| Thanh toán khi nhận hàng | `COD` | Trả tiền mặt khi nhận hàng; bỏ qua `PendingPayment`; tự chuyển `Paid` khi `Completed`. |
+| Voucher shop | `ShopVoucher` | Mã giảm giá của riêng một shop, áp dụng tối đa 1 mã/đơn. |
+| Voucher sàn | `PlatformVoucher` | Mã giảm giá toàn sàn, áp dụng tối đa 1 mã/Checkout, phân bổ theo tỷ lệ giá trị đơn. |
+| Kiểm soát xung đột | `ConcurrencyToken` | Cơ chế chống ghi đè đồng thời khi trừ tồn kho để tránh bán vượt tồn kho. |
+| Xóa mềm | `SoftDelete` | Đánh dấu đã xóa thay vì xóa vật lý (áp dụng cho sản phẩm đã phát sinh đơn). |
+| Hoàn tiền thủ công | `ManualRefund` | Admin hoàn tiền ngoài hệ thống cho đơn VNPay bị hủy rồi đánh dấu `Refunded`. |

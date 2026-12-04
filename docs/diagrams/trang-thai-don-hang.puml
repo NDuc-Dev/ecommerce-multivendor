@@ -1,0 +1,48 @@
+@startuml
+title Sơ đồ trạng thái đơn hàng (OrderStatus)
+
+skinparam state {
+  BackgroundColor #FDFEFE
+  BorderColor #2C3E50
+  ArrowColor #2C3E50
+}
+
+state "Chờ thanh toán\n(PendingPayment)" as PendingPayment
+state "Chờ xác nhận\n(PendingConfirmation)" as PendingConfirmation
+state "Đang chuẩn bị\n(Processing)" as Processing
+state "Đang giao\n(Shipping)" as Shipping
+state "Hoàn thành\n(Completed)" as Completed
+state "Đã hủy\n(Cancelled)" as Cancelled
+
+[*] --> PendingPayment : Đặt hàng VNPay\n(BR01, BR02, BR03)\n[PaymentStatus = Unpaid]
+
+[*] --> PendingConfirmation : Đặt hàng COD\n(BR01, BR02, BR03, BR14)\n[PaymentStatus = Unpaid]
+
+PendingPayment --> PendingPayment : Thanh toán VNPay thất bại\n/ Người mua hủy giữa chừng\n(Thanh toán lại trong 15 phút - BR20)
+
+PendingPayment --> PendingConfirmation : Thanh toán VNPay thành công\n[PaymentStatus = Paid]
+
+PendingPayment --> Cancelled : Hủy toàn bộ Lượt thanh toán (BR18):\nNgười mua tự hủy (BR05)\n/ Quá 15 phút chưa thanh toán (BR04)\n/ Shop bị khóa (BR11)\n[Hoàn kho (BR02), hoàn voucher (BR19)]
+
+PendingConfirmation --> Processing : Người bán xác nhận đơn
+
+PendingConfirmation --> Cancelled : Hủy từng đơn:\nNgười mua tự hủy (BR05)\n/ Người bán hủy kèm lý do (BR15)\n/ Shop bị khóa (BR11)\n[Hoàn kho (BR02), hoàn voucher (BR19);\nnếu đã trả VNPay -> RefundPending (BR06)]
+
+Processing --> Shipping : Người bán chuẩn bị xong & giao hàng\n(Shop bị khóa vẫn xử lý tiếp - BR11)
+
+Shipping --> Completed : Người mua xác nhận đã nhận\n/ Quá 7 ngày tự động hoàn thành (BR10)\n(Shop bị khóa vẫn xử lý tiếp - BR11)\n[Nếu COD: PaymentStatus = Paid (BR17)]
+
+Completed --> [*]
+Cancelled --> [*]
+
+note bottom of Cancelled
+  Trạng thái thanh toán (PaymentStatus) tách riêng:
+  Unpaid | Paid | RefundPending | Refunded.
+  - Đơn VNPay đã Paid khi bị hủy -> RefundPending (BR06).
+  - VNPay xác nhận thanh toán thành công sau khi Lượt thanh toán
+    đã bị hủy: không khôi phục đơn; ghi nhận Paid và chuyển ngay
+    sang RefundPending (BR21).
+  - Admin hoàn tiền thủ công ngoài hệ thống rồi đánh dấu Refunded.
+end note
+
+@enduml
